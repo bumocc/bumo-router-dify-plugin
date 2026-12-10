@@ -21,7 +21,7 @@ from typing import Optional
 
 import requests
 
-PLUGIN_VERSION = "0.0.3"
+PLUGIN_VERSION = "0.0.4"
 
 SITES = {
     "cn": "https://router.bumo.cc/v1",

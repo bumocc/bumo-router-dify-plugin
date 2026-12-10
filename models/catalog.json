@@ -1,5 +1,28 @@
 {
   "models": {
+    "mo": {
+      "site": "cn",
+      "owned_by": "Bumo",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5.4": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
     "glm/glm-5.3": {
       "site": "cn",
       "owned_by": "智谱 AI",
@@ -73,18 +96,6 @@
         "claude-code"
       ]
     },
-    "kimi/kimi-k2.5": {
-      "site": "cn",
-      "owned_by": "Moonshot",
-      "context_length": 256000,
-      "capabilities": [
-        "tools",
-        "vision",
-        "reasoning",
-        "long-context",
-        "claude-code"
-      ]
-    },
     "kimi/kimi-k2.6": {
       "site": "cn",
       "owned_by": "Moonshot",
@@ -150,6 +161,18 @@
       "context_length": 1000000,
       "capabilities": [
         "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen4-max": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
         "reasoning",
         "long-context",
         "claude-code"
@@ -268,6 +291,29 @@
         "claude-code"
       ]
     },
+    "minimax/MiniMax-M4": {
+      "site": "cn",
+      "owned_by": "MiniMax",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "stepfun/step-5": {
+      "site": "cn",
+      "owned_by": "StepFun",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "stepfun/step-5-preview": {
       "site": "cn",
       "owned_by": "StepFun",
@@ -298,7 +344,252 @@
         "long-context"
       ]
     },
+    "tencent/hy4": {
+      "site": "cn",
+      "owned_by": "Tencent",
+      "context_length": 1024000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "tencent/hy4-preview": {
+      "site": "cn",
+      "owned_by": "Tencent",
+      "context_length": 1024000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "glm/glm-5.4-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5.3-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5.2-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5.1-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 200000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 200000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "claude-code"
+      ]
+    },
+    "glm/glm-5.3-flash-discount": {
+      "site": "cn",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "kimi/kimi-k2.6-discount": {
+      "site": "cn",
+      "owned_by": "Moonshot",
+      "context_length": 262144,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "kimi/kimi-k3-discount": {
+      "site": "cn",
+      "owned_by": "Moonshot",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "kimi/kimi-k3.1-pro-discount": {
+      "site": "cn",
+      "owned_by": "Moonshot",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "deepseek/deepseek-flash-discount": {
+      "site": "cn",
+      "owned_by": "DeepSeek",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "deepseek/deepseek-v4-pro-discount": {
+      "site": "cn",
+      "owned_by": "DeepSeek",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen4-max-discount": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen3.8-max-discount": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen3.8-flash-discount": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen3.7-plus-discount": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "qwen/qwen3.7-max-discount": {
+      "site": "cn",
+      "owned_by": "Alibaba",
+      "context_length": 256000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "minimax/MiniMax-M3-discount": {
+      "site": "cn",
+      "owned_by": "MiniMax",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "stepfun/step-5-discount": {
+      "site": "cn",
+      "owned_by": "StepFun",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "stepfun/step-5-preview-discount": {
+      "site": "cn",
+      "owned_by": "StepFun",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "tencent/hy4-discount": {
+      "site": "cn",
+      "owned_by": "Tencent",
+      "context_length": 1024000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "tencent/hy4-preview-discount": {
       "site": "cn",
       "owned_by": "Tencent",
       "context_length": 1024000,
@@ -461,6 +752,28 @@
         "claude-code"
       ]
     },
+    "gpt-6.2-astra": {
+      "site": "intl",
+      "owned_by": "OpenAI",
+      "context_length": 1050000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gpt-6.2-sol": {
+      "site": "intl",
+      "owned_by": "OpenAI",
+      "context_length": 1050000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "gpt-6-astra": {
       "site": "intl",
       "owned_by": "OpenAI",
@@ -569,6 +882,50 @@
       ]
     },
     "gemini-3.8-flash": {
+      "site": "intl",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-neon": {
+      "site": "intl",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-carbon": {
+      "site": "intl",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-argon": {
+      "site": "intl",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-hydrogen": {
       "site": "intl",
       "owned_by": "Google",
       "context_length": 1048576,

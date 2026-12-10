@@ -36,7 +36,7 @@ parameter_rules:
     zh_Hans: 该模型不支持此参数，开启了也不生效，不影响正常调用
     en_US: Not supported by this model. Ignored if set; calls still work.
 pricing:
-  input: '3.18'
-  output: '15.9'
+  input: '2.12'
+  output: '10.6'
   unit: '0.000001'
   currency: USD
