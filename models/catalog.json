@@ -1,7 +1,21 @@
 {
   "models": {
+    "glm/glm-5.4": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "智谱 AI",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
     "glm/glm-5.3": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 1000000,
       "capabilities": [
@@ -13,6 +27,7 @@
     },
     "glm/glm-5.2": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 1000000,
       "capabilities": [
@@ -24,6 +39,7 @@
     },
     "glm/glm-5.1": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 200000,
       "capabilities": [
@@ -34,6 +50,7 @@
     },
     "glm/glm-5": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 200000,
       "capabilities": [
@@ -44,6 +61,7 @@
     },
     "glm/glm-4.7": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 200000,
       "capabilities": [
@@ -54,6 +72,7 @@
     },
     "glm/glm-5.3-flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 1000000,
       "capabilities": [
@@ -65,6 +84,7 @@
     },
     "glm/glm-4.5-air": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "智谱 AI",
       "context_length": 128000,
       "capabilities": [
@@ -73,20 +93,9 @@
         "claude-code"
       ]
     },
-    "kimi/kimi-k2.5": {
-      "site": "cn",
-      "owned_by": "Moonshot",
-      "context_length": 256000,
-      "capabilities": [
-        "tools",
-        "vision",
-        "reasoning",
-        "long-context",
-        "claude-code"
-      ]
-    },
     "kimi/kimi-k2.6": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Moonshot",
       "context_length": 262144,
       "capabilities": [
@@ -99,6 +108,7 @@
     },
     "kimi/kimi-k3": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Moonshot",
       "context_length": 1048576,
       "capabilities": [
@@ -111,6 +121,7 @@
     },
     "kimi/kimi-k3.1-pro": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Moonshot",
       "context_length": 1048576,
       "capabilities": [
@@ -123,6 +134,7 @@
     },
     "kimi/kimi-k3.1-pro-highspeed": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Moonshot",
       "context_length": 1048576,
       "capabilities": [
@@ -135,6 +147,7 @@
     },
     "deepseek/deepseek-flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "DeepSeek",
       "context_length": 1000000,
       "capabilities": [
@@ -146,6 +159,7 @@
     },
     "deepseek/deepseek-v4-pro": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "DeepSeek",
       "context_length": 1000000,
       "capabilities": [
@@ -155,8 +169,22 @@
         "claude-code"
       ]
     },
+    "qwen/qwen4-max": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "Alibaba",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
     "qwen/qwen3.8-max": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 1000000,
       "capabilities": [
@@ -168,6 +196,7 @@
     },
     "qwen/qwen3.8-flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 1000000,
       "capabilities": [
@@ -180,6 +209,7 @@
     },
     "qwen/qwen3.8-omni-flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 1000000,
       "capabilities": [
@@ -192,6 +222,7 @@
     },
     "qwen/qwen3.6-plus": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 1000000,
       "capabilities": [
@@ -204,6 +235,7 @@
     },
     "qwen/qwen3.7-plus": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 1000000,
       "capabilities": [
@@ -216,6 +248,7 @@
     },
     "qwen/qwen3.7-max": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Alibaba",
       "context_length": 256000,
       "capabilities": [
@@ -227,6 +260,7 @@
     },
     "minimax/MiniMax-M2.7": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "MiniMax",
       "context_length": 200000,
       "capabilities": [
@@ -237,6 +271,7 @@
     },
     "minimax/MiniMax-M2.7-highspeed": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "MiniMax",
       "context_length": 200000,
       "capabilities": [
@@ -247,6 +282,7 @@
     },
     "minimax/MiniMax-M3": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "MiniMax",
       "context_length": 1000000,
       "capabilities": [
@@ -258,6 +294,7 @@
     },
     "minimax/MiniMax-M3.1-Flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "MiniMax",
       "context_length": 1000000,
       "capabilities": [
@@ -268,8 +305,34 @@
         "claude-code"
       ]
     },
+    "minimax/MiniMax-M4": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "MiniMax",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "stepfun/step-5": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "StepFun",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "stepfun/step-5-preview": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "StepFun",
       "context_length": 1000000,
       "capabilities": [
@@ -280,6 +343,7 @@
     },
     "xiaomi/mimo-v2.6-flash": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Xiaomi",
       "context_length": 1000000,
       "capabilities": [
@@ -290,6 +354,7 @@
     },
     "xiaomi/mimo-v2.6-pro": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Xiaomi",
       "context_length": 1000000,
       "capabilities": [
@@ -298,8 +363,21 @@
         "long-context"
       ]
     },
+    "tencent/hy4": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "Tencent",
+      "context_length": 1024000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "tencent/hy4-preview": {
       "site": "cn",
+      "category": "chat",
       "owned_by": "Tencent",
       "context_length": 1024000,
       "capabilities": [
@@ -310,6 +388,7 @@
     },
     "claude-fable-5-1": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -322,6 +401,7 @@
     },
     "claude-opus-5-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -334,6 +414,7 @@
     },
     "claude-sonnet-5-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -346,6 +427,7 @@
     },
     "claude-haiku-5-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -358,6 +440,7 @@
     },
     "claude-fable-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -370,6 +453,7 @@
     },
     "claude-opus-4-8": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -382,6 +466,7 @@
     },
     "claude-opus-4-7": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -394,6 +479,7 @@
     },
     "claude-opus-4-6": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -406,6 +492,7 @@
     },
     "claude-sonnet-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -418,6 +505,7 @@
     },
     "claude-sonnet-4-6": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 1000000,
       "capabilities": [
@@ -430,6 +518,7 @@
     },
     "claude-opus-4-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 200000,
       "capabilities": [
@@ -441,6 +530,7 @@
     },
     "claude-sonnet-4-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 200000,
       "capabilities": [
@@ -452,6 +542,7 @@
     },
     "claude-haiku-4-5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Anthropic",
       "context_length": 200000,
       "capabilities": [
@@ -461,8 +552,45 @@
         "claude-code"
       ]
     },
+    "gpt-6.3-astra": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "OpenAI",
+      "context_length": 1050000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gpt-6.2-astra": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "OpenAI",
+      "context_length": 1050000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gpt-6.2-sol": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "OpenAI",
+      "context_length": 1050000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "gpt-6-astra": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -474,6 +602,7 @@
     },
     "gpt-6.1-sol": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -485,6 +614,7 @@
     },
     "gpt-6-luna": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -496,6 +626,7 @@
     },
     "gpt-5.6-sol": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -507,6 +638,7 @@
     },
     "gpt-5.6-terra": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -518,6 +650,7 @@
     },
     "gpt-5.6-luna": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -529,6 +662,7 @@
     },
     "gpt-5.5": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 1050000,
       "capabilities": [
@@ -540,6 +674,7 @@
     },
     "gpt-5.4": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 128000,
       "capabilities": [
@@ -550,6 +685,7 @@
     },
     "gpt-5.4-mini": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 128000,
       "capabilities": [
@@ -560,6 +696,7 @@
     },
     "gpt-5.3-codex": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "OpenAI",
       "context_length": 200000,
       "capabilities": [
@@ -570,6 +707,55 @@
     },
     "gemini-3.8-flash": {
       "site": "intl",
+      "category": "chat",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-neon": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-carbon": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-argon": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "site": "intl",
+      "category": "chat",
       "owned_by": "Google",
       "context_length": 1048576,
       "capabilities": [
@@ -581,6 +767,7 @@
     },
     "gemini-3.1-pro-preview": {
       "site": "intl",
+      "category": "chat",
       "owned_by": "Google",
       "context_length": 1000000,
       "capabilities": [
@@ -589,6 +776,36 @@
         "reasoning",
         "long-context"
       ]
+    },
+    "zhipu/embedding-3": {
+      "site": "cn",
+      "category": "embedding",
+      "owned_by": "智谱 AI",
+      "dimensions": 2048
+    },
+    "text-embedding-3-small": {
+      "site": "intl",
+      "category": "embedding",
+      "owned_by": "OpenAI",
+      "dimensions": 1536
+    },
+    "text-embedding-3-large": {
+      "site": "intl",
+      "category": "embedding",
+      "owned_by": "OpenAI",
+      "dimensions": 3072
+    },
+    "zhipu/rerank": {
+      "site": "cn",
+      "category": "rerank",
+      "owned_by": "智谱 AI",
+      "max_documents": 128
+    },
+    "mongodb/rerank-3": {
+      "site": "intl",
+      "category": "rerank",
+      "owned_by": "Voyage AI",
+      "max_documents": 1000
     }
   }
 }

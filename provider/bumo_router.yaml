@@ -3,8 +3,8 @@ label:
   en_US: Bumo Router
   zh_Hans: 不墨 Router
 description:
-  en_US: One API key for DeepSeek, Kimi, Qwen, GLM, MiniMax, Claude, GPT, Gemini and more.
-  zh_Hans: 一个 Key 用上 DeepSeek、Kimi、通义千问、GLM、MiniMax，以及 Claude、GPT、Gemini 等模型。
+  en_US: One API key for LLM, reasoning, vision, embedding, and rerank models across DeepSeek, Kimi, Qwen, GLM, MiniMax, Claude, GPT, Gemini and more.
+  zh_Hans: 一个 Key 接入对话、推理、视觉、Embedding 向量与 Rerank 重排模型（覆盖 DeepSeek、Kimi、通义千问、GLM、MiniMax 及 Claude、GPT、Gemini 等）。
 icon_small:
   en_US: icon.png
 icon_large:
@@ -19,6 +19,8 @@ help:
     zh_Hans: https://router.bumo.cc/user/api-keys
 supported_model_types:
   - llm
+  - text-embedding
+  - rerank
 configurate_methods:
   - predefined-model
   - customizable-model
@@ -72,8 +74,18 @@ models:
     position: models/llm/_position.yaml
     predefined:
       - models/llm/*.yaml
+  text_embedding:
+    position: models/text_embedding/_position.yaml
+    predefined:
+      - models/text_embedding/*.yaml
+  rerank:
+    position: models/rerank/_position.yaml
+    predefined:
+      - models/rerank/*.yaml
 extra:
   python:
     provider_source: provider/bumo_router.py
     model_sources:
       - models/llm/llm.py
+      - models/text_embedding/text_embedding.py
+      - models/rerank/rerank.py

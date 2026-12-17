@@ -8,9 +8,11 @@
 | --- | --- |
 | `provider/bumo_router.yaml` | 凭证表单：只有 API Key 必填，自定义地址可选 |
 | `provider/bumo_router.py` | 保存 Key 时校验（按 Key 自动识别国内站 / 国际站，不发真实对话） |
-| `models/llm/llm.py` | 调用：继承 Dify 的 OpenAI 兼容实现，补站点地址、来源标识、报错翻译 |
+| `models/llm/llm.py` | 对话 / 推理 / 视觉调用：继承 Dify 的 OpenAI 兼容实现，补站点地址、来源标识、报错翻译 |
+| `models/text_embedding/text_embedding.py` | Embedding 向量调用：支持 `zhipu/embedding-3`、`text-embedding-3-*`，带来源标识与零成本凭证校验 |
+| `models/rerank/rerank.py` | Rerank 重排调用：支持 `zhipu/rerank`、`mongodb/rerank-3`，保留真实 `relevance_score` |
 | `models/router_client.py` | 站点识别、`/v1/models` 查询、报错文案 |
-| `models/llm/*.yaml`、`models/catalog.json` | 预置模型清单，**由脚本生成，不要手改** |
+| `models/{llm,text_embedding,rerank}/*.yaml`、`models/catalog.json` | 预置模型清单，**由脚本生成，不要手改** |
 
 ## 模型清单
 
@@ -35,7 +37,7 @@ pytest tests/test_plugin.py            # 单测，不连网
 ```bash
 # 连本机 Router（mock 计费中心，不碰线上，起法见仓库 tests/integrations-e2e/run.mjs）
 BUMO_ROUTER_ENDPOINT=http://127.0.0.1:8946/v1 BUMO_ROUTER_API_KEY=sk-... \
-BUMO_ROUTER_POOR_KEY=sk-...  BUMO_ROUTER_E2E_MODELS=deepseek/deepseek-flash,qwen/qwen3.8-flash \
+BUMO_ROUTER_POOR_KEY=sk-...  BUMO_ROUTER_E2E_MODELS=deepseek/deepseek-flash,glm/glm-5.3-flash \
 pytest tests/test_e2e.py -s
 ```
 
@@ -51,7 +53,7 @@ exec uv "$@"
 ## 打包
 
 ```bash
-python scripts/sync_models.py --check && dify plugin package . -o bumo_router-0.0.3.difypkg
+python scripts/sync_models.py --check && dify plugin package . -o bumo_router-0.1.0.difypkg
 ```
 
 `dify` CLI 从 https://github.com/langgenius/dify-plugin-daemon/releases 下载。发新版先改 `manifest.yaml` 的 `version` 和 `meta.version`。

@@ -116,3 +116,58 @@ def model_yaml(m: dict, site: str) -> dict:
             "currency": CURRENCY[site],
         }
     return doc
+
+
+_EMBEDDING_CONTEXT_SIZE = {
+    "zhipu/embedding-3": 3072,
+    "text-embedding-3-small": 8191,
+    "text-embedding-3-large": 8191,
+}
+_RERANK_CONTEXT_SIZE = {
+    "zhipu/rerank": 4096,
+    "mongodb/rerank-3": 32000,
+}
+
+
+def embedding_yaml(m: dict, site: str) -> dict:
+    model_id = m["id"]
+    context = int(m.get("context_length") or _EMBEDDING_CONTEXT_SIZE.get(model_id, 8191))
+    max_chunks = min(int(m.get("max_inputs") or 64), 64)
+    doc = {
+        "model": model_id,
+        "label": {"en_US": model_id},
+        "model_type": "text-embedding",
+        "model_properties": {
+            "context_size": context,
+            "max_chunks": max_chunks,
+        },
+    }
+    price = m.get("pricing") or {}
+    if price.get("unit") == "/MTok" and "input" in price:
+        doc["pricing"] = {
+            "input": str(price["input"]),
+            "unit": "0.000001",
+            "currency": CURRENCY[site],
+        }
+    return doc
+
+
+def rerank_yaml(m: dict, site: str) -> dict:
+    model_id = m["id"]
+    context = int(m.get("context_length") or _RERANK_CONTEXT_SIZE.get(model_id, 4096))
+    doc = {
+        "model": model_id,
+        "label": {"en_US": model_id},
+        "model_type": "rerank",
+        "model_properties": {
+            "context_size": context,
+        },
+    }
+    price = m.get("pricing") or {}
+    if price.get("unit") == "/MTok" and "input" in price:
+        doc["pricing"] = {
+            "input": str(price["input"]),
+            "unit": "0.000001",
+            "currency": CURRENCY[site],
+        }
+    return doc

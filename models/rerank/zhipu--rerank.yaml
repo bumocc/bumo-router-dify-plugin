@@ -1,0 +1,10 @@
+model: zhipu/rerank
+label:
+  en_US: zhipu/rerank
+model_type: rerank
+model_properties:
+  context_size: 4096
+pricing:
+  input: '0.8'
+  unit: '0.000001'
+  currency: RMB

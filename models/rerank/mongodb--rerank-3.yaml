@@ -1,0 +1,10 @@
+model: mongodb/rerank-3
+label:
+  en_US: mongodb/rerank-3
+model_type: rerank
+model_properties:
+  context_size: 32000
+pricing:
+  input: '0.053'
+  unit: '0.000001'
+  currency: USD

@@ -1,0 +1,11 @@
+model: text-embedding-3-small
+label:
+  en_US: text-embedding-3-small
+model_type: text-embedding
+model_properties:
+  context_size: 8191
+  max_chunks: 64
+pricing:
+  input: '0.0212'
+  unit: '0.000001'
+  currency: USD

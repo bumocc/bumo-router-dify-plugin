@@ -7,7 +7,8 @@ Router 有两个站点，Key 和模型都不互通：
 用户在 Dify 里只填一个 Key，插件自己探测 Key 属于哪个站（不让用户选站点）。
 
 探测不花钱：Router 先验 Key、再查余额、最后才解析模型（lib/v1/proxy/index.ts），
-拿一个不存在的模型名发请求，401 = 不是这个站的 Key，402 = Key 对但没余额，404 = Key 对且有余额。
+拿一个不存在的模型名发请求，401 = 不是这个站的 Key，402 = Key 对但没余额（或 Key 达到额度上限，
+error.code = key_limit_exceeded），404 = Key 对且有余额。
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from typing import Optional
 
 import requests
 
-PLUGIN_VERSION = "0.0.3"
+PLUGIN_VERSION = "0.1.0"
 
 SITES = {
     "cn": "https://router.bumo.cc/v1",
@@ -38,6 +39,8 @@ CLIENT_HEADERS = {
     "User-Agent": f"bumo-router-dify-plugin/{PLUGIN_VERSION}",
 }
 PROBE_MODEL = "__bumo_dify_key_probe__"
+# Key 达到额度上限时的错误码（Router lib/services/key-limit.ts），服务端报错已写明哪个上限、何时恢复
+KEY_LIMIT_CODE = "key_limit_exceeded"
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
 LIVE_TTL = 600
 
@@ -55,10 +58,12 @@ def _key_hash(api_key: str) -> str:
 
 
 def normalize_endpoint(url: str) -> str:
-    """接受 https://router.bumo.cc、.../v1、.../v1/、.../v1/chat/completions 这几种写法。"""
+    """接受 https://router.bumo.cc、.../v1、.../v1/、.../v1/chat/completions|embeddings|rerank 这几种写法。"""
     url = (url or "").strip().rstrip("/")
-    if url.endswith("/chat/completions"):
-        url = url[: -len("/chat/completions")]
+    for suffix in ("/chat/completions", "/embeddings", "/rerank"):
+        if url.endswith(suffix):
+            url = url[: -len(suffix)]
+            break
     if not url.endswith("/v1"):
         url += "/v1"
     return url
@@ -70,7 +75,7 @@ def load_catalog() -> dict:
         return json.load(f)["models"]
 
 
-def probe(endpoint: str, api_key: str, timeout: float = 15) -> int:
+def probe(endpoint: str, api_key: str, timeout: float = 15) -> tuple[int, str]:
     resp = requests.post(
         f"{endpoint}/chat/completions",
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", **CLIENT_HEADERS},
@@ -78,7 +83,7 @@ def probe(endpoint: str, api_key: str, timeout: float = 15) -> int:
         timeout=timeout,
     )
     resp.close()
-    return resp.status_code
+    return resp.status_code, resp.text
 
 
 def check_key(api_key: str, endpoint: Optional[str] = None) -> str:
@@ -95,7 +100,7 @@ def check_key(api_key: str, endpoint: Optional[str] = None) -> str:
     unreachable = []
     for url in candidates:
         try:
-            status = probe(url, api_key)
+            status, body = probe(url, api_key)
         except requests.RequestException as e:
             if endpoint:
                 raise
@@ -103,6 +108,9 @@ def check_key(api_key: str, endpoint: Optional[str] = None) -> str:
             continue
         if status == 401:
             continue
+        # Key 额度上限也回 402：Key 本身有效、站点已认出，照常保存，调高上限后即可用
+        if status == 402 and KEY_LIMIT_CODE in body:
+            return url
         if status == 402:
             site = _site_of(url)
             console = SITE_CONSOLE.get(site, url)
@@ -149,19 +157,20 @@ def resolve_endpoint(credentials: dict) -> str:
     return url
 
 
-def live_models(endpoint: str) -> dict:
-    """Router 的 /v1/models（免鉴权），10 分钟缓存。用于目录里还没有的新模型。"""
+def live_models(endpoint: str, category: str = "chat") -> dict:
+    """Router 的 /v1/models（免鉴权），10 分钟缓存。按 category（chat / embedding / rerank）过滤。"""
     now = time.time()
     with _lock:
         hit = _live_cache.get(endpoint)
     if hit and now - hit[0] < LIVE_TTL:
-        return hit[1]
-    resp = requests.get(f"{endpoint}/models", headers=CLIENT_HEADERS, timeout=15)
-    resp.raise_for_status()
-    models = {m["id"]: m for m in resp.json().get("data", []) if m.get("category", "chat") == "chat"}
-    with _lock:
-        _live_cache[endpoint] = (now, models)
-    return models
+        raw = hit[1]
+    else:
+        resp = requests.get(f"{endpoint}/models", headers=CLIENT_HEADERS, timeout=15)
+        resp.raise_for_status()
+        raw = resp.json().get("data", [])
+        with _lock:
+            _live_cache[endpoint] = (now, raw)
+    return {m["id"]: m for m in raw if m.get("category", "chat") == category}
 
 
 def site_mismatch_message(model: str, model_site: str, key_site: str) -> str:
@@ -178,8 +187,11 @@ def explain_http_error(status: int, body: str) -> Optional[str]:
     """把 Router 的常见错误翻成用户能照做的话；认不出返回 None，保留原始报错。"""
     if status == 401:
         return "API Key 无效或已删除，请到 Router 控制台重新复制 / Invalid or deleted API key"
-    if status == 402:
+    if status == 402 and KEY_LIMIT_CODE not in body:
         return "账户余额不足，请到 Router 控制台充值 / Insufficient balance, please top up in the Router console"
-    if status == 404 and "No provider for model" in body:
+    if status == 404 and any(
+        marker in body
+        for marker in ("No provider for model", "Unknown embedding model", "Unknown rerank model", "not supported")
+    ):
         return "这个模型当前站点不提供或已下线，请换一个模型 / This model is not available on this site"
     return None

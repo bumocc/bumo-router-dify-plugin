@@ -20,15 +20,19 @@ from dify_plugin.errors.model import (
 
 import models.router_client as rc
 from models.llm.llm import BumoRouterLargeLanguageModel
+from models.rerank.rerank import BumoRouterRerankModel
 from models.schema import (
     ALL_PARAMS,
     IGNORED_HELP,
     display_label,
+    embedding_yaml,
     model_filename,
     model_yaml,
     normalize_owner,
+    rerank_yaml,
     upstream_params,
 )
+from models.text_embedding.text_embedding import BumoRouterTextEmbeddingModel
 from provider.bumo_router import BumoRouterProvider
 from scripts import sync_models
 
@@ -81,13 +85,13 @@ def no_network(monkeypatch):
     assert not hits, f"单测发出了真实请求：{hits}"
 
 
-def fake_probe(monkeypatch, status_by_site):
+def fake_probe(monkeypatch, status_by_site, body=None):
     calls = []
 
     def post(url, **kw):
         calls.append((url, kw))
         base = url.rsplit("/chat/completions", 1)[0]
-        return FakeResp(status_by_site.get(base, 401), {"error": {"message": "x"}})
+        return FakeResp(status_by_site.get(base, 401), body or {"error": {"message": "x"}})
 
     monkeypatch.setattr(rc.requests, "post", post)
     return calls
@@ -129,6 +133,18 @@ def test_zero_balance_points_to_topup(monkeypatch):
     fake_probe(monkeypatch, {CN: 402})
     with pytest.raises(rc.RouterKeyError, match="余额为 0.*router.bumo.cc"):
         rc.check_key("sk-poor")
+
+
+def test_key_limit_is_not_zero_balance(monkeypatch):
+    # Key 达到额度上限同样回 402，但 Key 有效：照常保存，不能报「余额为 0」
+    fake_probe(monkeypatch, {CN: 402}, {"error": {"message": "此 API Key 已达每日额度上限", "code": "key_limit_exceeded", "limit": "daily"}})
+    assert rc.check_key("sk-capped") == CN
+
+
+def test_key_limit_at_invoke_keeps_router_message():
+    body = json.dumps({"error": {"message": "此 API Key 已达每日额度上限", "code": "key_limit_exceeded", "limit": "daily"}}, ensure_ascii=False)
+    assert rc.explain_http_error(402, body) is None
+    assert "余额不足" in rc.explain_http_error(402, '{"error": {"message": "Insufficient balance"}}')
 
 
 def test_cn_down_still_detects_intl_key(monkeypatch):
@@ -274,11 +290,15 @@ def test_owner_normalized_for_params_and_schema():
 
 
 @pytest.mark.parametrize("model_id,owner,label", [
+    ("gpt-6.3-astra", "OpenAI", "GPT-6.3 Astra"),
+    ("gpt-6.2-astra", "OpenAI", "GPT-6.2 Astra"),
+    ("gpt-6.2-sol", "OpenAI", "GPT-6.2 Sol"),
     ("gpt-6-astra", "OpenAI", "GPT-6 Astra"),
     ("gpt-6.1-sol", "OpenAI", "GPT-6.1 Sol"),
     ("gpt-5.3-codex", "OpenAI", "GPT-5.3 Codex"),
     ("claude-opus-5-5", "Anthropic", "Claude Opus 5.5"),
     ("claude-fable-5", "Anthropic", "Claude Fable 5"),
+    ("gemini-4-neon", "Google", "Gemini 4 Neon"),
     ("gemini-3.1-pro-preview", "Google", "Gemini 3.1 Pro Preview"),
     ("kimi/kimi-k3", "Moonshot", "kimi/kimi-k3"),
     # 非 gpt- 前缀的 OpenAI 模型保持 id，不拼成「GPT-o3」
@@ -300,22 +320,68 @@ def test_build_orders_featured_first_and_records_site():
 
 
 def test_fetch_skips_image_models(monkeypatch):
-    body = {"data": [{"id": "a", "category": "chat"}, {"id": "gpt-image-2", "category": "image"}]}
+    body = {
+        "data": [
+            {"id": "a", "category": "chat"},
+            {"id": "a-discount", "category": "chat", "discount": True},
+            {"id": "b-discount", "category": "chat"},
+            {"id": "mo", "category": "chat", "owned_by": "Bumo", "featured": True, "alias_of": "deepseek/deepseek-flash"},
+            {"id": "gpt-image-2", "category": "image"},
+        ]
+    }
     monkeypatch.setattr(sync_models.requests, "get", lambda *a, **k: FakeResp(200, body))
     assert [m["id"] for m in sync_models.fetch("intl")] == ["a"]
 
 
+def test_build_skips_dynamic_aliases():
+    """带 alias_of 的用户级动态别名（如 mo）两站同名且元数据随用户变化，不打进静态预置清单。"""
+    files, order, catalog = sync_models.build({
+        "cn": [
+            {"id": "mo", "category": "chat", "featured": True, "owned_by": "Bumo", "alias_of": "deepseek/deepseek-flash"},
+            {"id": "deepseek/deepseek-flash", "category": "chat", "featured": True, "owned_by": "DeepSeek"},
+        ],
+        "intl": [
+            {"id": "mo", "category": "chat", "featured": True, "owned_by": "Bumo", "alias_of": "claude-sonnet-5-5"},
+            {"id": "claude-sonnet-5-5", "category": "chat", "featured": True, "owned_by": "Anthropic"},
+        ],
+    })
+    assert order == ["deepseek/deepseek-flash", "claude-sonnet-5-5"]
+    assert "mo" not in catalog["models"]
+    assert "mo.yaml" not in files
+
+
 def test_packaged_list_is_consistent():
-    """打进包里的 YAML、_position.yaml、catalog.json 三者一致，且每个 YAML 都能被 SDK 解析。"""
-    llm_dir = ROOT / "models" / "llm"
-    order = yaml.safe_load((llm_dir / "_position.yaml").read_text())
+    """打进包里的 LLM/Embedding/Rerank YAML、_position.yaml、catalog.json 三者一致，且每个 YAML 都能被 SDK 解析。"""
     catalog = json.loads((ROOT / "models" / "catalog.json").read_text())["models"]
-    files = {p.name for p in llm_dir.glob("*.yaml")} - {"_position.yaml"}
-    assert set(order) == set(catalog)
-    assert files == {model_filename(m) for m in order}
-    for f in files:
-        AIModelEntity(**yaml.safe_load((llm_dir / f).read_text()))
+    assert "mo" not in catalog
+    all_ordered = []
+    for sub in ("llm", "text_embedding", "rerank"):
+        d = ROOT / "models" / sub
+        order = yaml.safe_load((d / "_position.yaml").read_text())
+        files = {p.name for p in d.glob("*.yaml")} - {"_position.yaml"}
+        assert files == {model_filename(m) for m in order}
+        assert len(order) > 0, f"{sub} 预置清单不能为空"
+        for f in files:
+            AIModelEntity(**yaml.safe_load((d / f).read_text()))
+        all_ordered.extend(order)
+    assert set(all_ordered) == set(catalog)
     assert {m["site"] for m in catalog.values()} == {"cn", "intl"}
+    assert {m["category"] for m in catalog.values()} == {"chat", "embedding", "rerank"}
+
+
+def test_manifest_and_provider_marketplace_precheck():
+    """上架 Dify Marketplace 预检：版本号一致、repo/contact/minimum_dify_version/隐私政策/图标与源码文件均就绪。"""
+    manifest = yaml.safe_load((ROOT / "manifest.yaml").read_text())
+    provider = yaml.safe_load((ROOT / "provider" / "bumo_router.yaml").read_text())
+    assert manifest["version"] == manifest["meta"]["version"] == rc.PLUGIN_VERSION
+    assert manifest["repo"].startswith("https://github.com/")
+    assert "@" in manifest["contact"]
+    assert manifest["meta"]["minimum_dify_version"]
+    assert (ROOT / manifest["privacy"]).exists()
+    assert (ROOT / "_assets" / manifest["icon"]).exists()
+    assert set(provider["supported_model_types"]) == {"llm", "text-embedding", "rerank"}
+    for src in provider["extra"]["python"]["model_sources"]:
+        assert (ROOT / src).exists()
 
 
 # ---------- 调用 ----------
@@ -445,3 +511,152 @@ def test_add_catalog_model_same_site_ok(monkeypatch):
     monkeypatch.setattr(llm_mod, "load_catalog", lambda: {"deepseek/deepseek-flash": {"site": "cn"}})
     fake_probe(monkeypatch, {CN: 404})
     make_llm().validate_credentials("deepseek/deepseek-flash", {"api_key": "sk-cn"})
+
+
+# ---------- Embedding 模型 ----------
+
+
+def make_embedding():
+    schemas = [
+        AIModelEntity(**embedding_yaml({"id": "zhipu/embedding-3", "pricing": {"input": 0.5, "unit": "/MTok"}}, "cn")),
+        AIModelEntity(**embedding_yaml({"id": "text-embedding-3-small", "pricing": {"input": 0.0212, "unit": "/MTok"}}, "intl")),
+    ]
+    return BumoRouterTextEmbeddingModel(schemas)
+
+
+def test_normalize_endpoint_strips_embedding_and_rerank():
+    assert rc.normalize_endpoint("https://router.bumo.cc/v1/embeddings") == "https://router.bumo.cc/v1"
+    assert rc.normalize_endpoint("https://router.bumo.cc/v1/rerank/") == "https://router.bumo.cc/v1"
+
+
+def test_embedding_invoke_sends_headers_and_sorts_by_index(monkeypatch):
+    import models.text_embedding.text_embedding as emb_mod
+    monkeypatch.setattr(emb_mod, "load_catalog", lambda: {"zhipu/embedding-3": {"site": "cn", "category": "embedding"}})
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+    sent = {}
+
+    def post(url, **kw):
+        sent["url"], sent["headers"] = url, kw["headers"]
+        sent["body"] = json.loads(kw["data"])
+        return FakeResp(200, {
+            "data": [
+                {"index": 1, "embedding": [0.3, 0.4]},
+                {"index": 0, "embedding": [0.1, 0.2]},
+            ],
+            "usage": {"total_tokens": 12},
+        })
+
+    monkeypatch.setattr(emb_mod.requests, "post", post)
+    res = make_embedding()._invoke("zhipu/embedding-3", {"api_key": "sk-cn"}, ["hello", "world"])
+    assert sent["url"] == f"{CN}/embeddings"
+    assert sent["headers"]["X-Title"] == "Dify"
+    assert sent["headers"]["Authorization"] == "Bearer sk-cn"
+    assert sent["body"]["model"] == "zhipu/embedding-3"
+    assert res.embeddings == [[0.1, 0.2], [0.3, 0.4]]
+    assert res.usage.tokens == 12
+
+
+def test_embedding_site_mismatch_and_402_explained(monkeypatch):
+    import models.text_embedding.text_embedding as emb_mod
+    monkeypatch.setattr(emb_mod, "load_catalog", lambda: {"text-embedding-3-small": {"site": "intl", "category": "embedding"}})
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+    with pytest.raises(InvokeBadRequestError, match="router.bumo.ai.*router.bumo.cc"):
+        make_embedding()._invoke("text-embedding-3-small", {"api_key": "sk-cn"}, ["hi"])
+
+    rc._site_cache[rc._key_hash("sk-intl")] = INTL
+    monkeypatch.setattr(emb_mod.requests, "post", lambda *a, **k: FakeResp(402, {"error": {"message": "Insufficient balance"}}))
+    with pytest.raises(InvokeBadRequestError, match="余额不足"):
+        make_embedding()._invoke("text-embedding-3-small", {"api_key": "sk-intl"}, ["hi"])
+
+
+def test_embedding_validate_credentials_and_custom_schema(monkeypatch):
+    import models.text_embedding.text_embedding as emb_mod
+    monkeypatch.setattr(emb_mod, "load_catalog", lambda: {})
+    fake_probe(monkeypatch, {CN: 404})
+    live = {"data": [{"id": "zhipu/embedding-4", "category": "embedding", "context_length": 4096, "max_inputs": 32}]}
+    monkeypatch.setattr(rc.requests, "get", lambda *a, **k: FakeResp(200, live))
+
+    make_embedding().validate_credentials("zhipu/embedding-4", {"api_key": "sk-cn"})
+    with pytest.raises(CredentialsValidateFailedError, match="没有 Embedding 模型 nope"):
+        make_embedding().validate_credentials("nope", {"api_key": "sk-cn"})
+
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+    schema = make_embedding().get_customizable_model_schema("zhipu/embedding-4", {"api_key": "sk-cn"})
+    assert schema.model_properties[ModelPropertyKey.CONTEXT_SIZE] == 4096
+    assert schema.model_properties[ModelPropertyKey.MAX_CHUNKS] == 32
+
+
+# ---------- Rerank 模型 ----------
+
+
+def make_rerank():
+    schemas = [
+        AIModelEntity(**rerank_yaml({"id": "zhipu/rerank", "pricing": {"input": 0.8, "unit": "/MTok"}}, "cn")),
+        AIModelEntity(**rerank_yaml({"id": "mongodb/rerank-3", "pricing": {"input": 0.053, "unit": "/MTok"}}, "intl")),
+    ]
+    return BumoRouterRerankModel(schemas)
+
+
+def test_rerank_invoke_preserves_scores_and_filters_threshold(monkeypatch):
+    import models.rerank.rerank as rr_mod
+    monkeypatch.setattr(rr_mod, "load_catalog", lambda: {"zhipu/rerank": {"site": "cn", "category": "rerank"}})
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+    sent = {}
+
+    def post(url, **kw):
+        sent["url"], sent["headers"] = url, kw["headers"]
+        sent["body"] = json.loads(kw["data"])
+        return FakeResp(200, {
+            "results": [
+                {"index": 1, "relevance_score": 0.92, "document": {"text": "doc-b"}},
+                {"index": 0, "relevance_score": 0.35, "document": {"text": "doc-a"}},
+            ]
+        })
+
+    monkeypatch.setattr(rr_mod.requests, "post", post)
+    res = make_rerank()._invoke("zhipu/rerank", {"api_key": "sk-cn"}, "query", ["doc-a", "doc-b"], score_threshold=0.5, top_n=2)
+    assert sent["url"] == f"{CN}/rerank"
+    assert sent["headers"]["X-Title"] == "Dify"
+    assert sent["body"]["top_n"] == 2
+    assert len(res.docs) == 1
+    assert res.docs[0].index == 1 and res.docs[0].text == "doc-b" and res.docs[0].score == pytest.approx(0.92)
+
+
+def test_rerank_empty_docs_and_error_translation(monkeypatch):
+    import models.rerank.rerank as rr_mod
+    monkeypatch.setattr(rr_mod, "load_catalog", lambda: {"zhipu/rerank": {"site": "cn", "category": "rerank"}})
+    res = make_rerank()._invoke("zhipu/rerank", {"api_key": "sk-cn"}, "query", [])
+    assert res.docs == []
+
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+    monkeypatch.setattr(rr_mod.requests, "post", lambda *a, **k: FakeResp(401, {"error": {"message": "Invalid key"}}))
+    with pytest.raises(InvokeAuthorizationError, match="API Key 无效"):
+        make_rerank()._invoke("zhipu/rerank", {"api_key": "sk-cn"}, "query", ["doc-a"])
+
+
+def test_rerank_validate_credentials_and_build_all(monkeypatch):
+    import models.rerank.rerank as rr_mod
+    monkeypatch.setattr(rr_mod, "load_catalog", lambda: {})
+    fake_probe(monkeypatch, {CN: 404})
+    live = {"data": [{"id": "zhipu/rerank", "category": "rerank", "max_documents": 128}]}
+    monkeypatch.setattr(rc.requests, "get", lambda *a, **k: FakeResp(200, live))
+    make_rerank().validate_credentials("zhipu/rerank", {"api_key": "sk-cn"})
+    with pytest.raises(CredentialsValidateFailedError, match="没有 Rerank 模型 nope"):
+        make_rerank().validate_credentials("nope", {"api_key": "sk-cn"})
+
+    files_by_cat, orders_by_cat, catalog = sync_models.build_all({
+        "cn": [
+            {"id": "deepseek/deepseek-flash", "category": "chat", "featured": True},
+            {"id": "zhipu/embedding-3", "category": "embedding", "dimensions": 2048},
+            {"id": "zhipu/rerank", "category": "rerank", "max_documents": 128},
+        ],
+        "intl": [],
+    })
+    assert orders_by_cat == {
+        "chat": ["deepseek/deepseek-flash"],
+        "embedding": ["zhipu/embedding-3"],
+        "rerank": ["zhipu/rerank"],
+    }
+    assert set(catalog["models"]) == {"deepseek/deepseek-flash", "zhipu/embedding-3", "zhipu/rerank"}
+    assert "zhipu--embedding-3.yaml" in files_by_cat["embedding"]
+    assert "zhipu--rerank.yaml" in files_by_cat["rerank"]
