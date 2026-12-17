@@ -11,6 +11,9 @@ description:
   en_US: One API key for LLM, reasoning, vision, embedding, and rerank models across DeepSeek, Kimi, Qwen, GLM, MiniMax, Claude, GPT, Gemini and more. China and international keys are detected automatically.
   zh_Hans: 一个 Key 接入对话、推理、视觉、Embedding 向量与 Rerank 重排模型（覆盖 DeepSeek、Kimi、通义千问、GLM、MiniMax 及 Claude、GPT、Gemini 等）；国内站 / 国际站 Key 自动识别。
 icon: icon.png
+tags:
+  - agent
+  - rag
 resource:
   memory: 268435456
   permission:

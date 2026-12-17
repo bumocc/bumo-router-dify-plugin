@@ -379,6 +379,13 @@ def test_manifest_and_provider_marketplace_precheck():
     assert manifest["meta"]["minimum_dify_version"]
     assert (ROOT / manifest["privacy"]).exists()
     assert (ROOT / "_assets" / manifest["icon"]).exists()
+    tags = manifest.get("tags")
+    assert isinstance(tags, list) and len(tags) >= 1
+    assert set(tags) <= {
+        "agent", "business", "design", "education", "entertainment", "finance",
+        "image", "news", "other", "productivity", "rag", "search", "social",
+        "travel", "utilities", "videos", "weather",
+    }
     assert set(provider["supported_model_types"]) == {"llm", "text-embedding", "rerank"}
     for src in provider["extra"]["python"]["model_sources"]:
         assert (ROOT / src).exists()
