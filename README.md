@@ -14,7 +14,7 @@ That's it. The plugin detects whether your key belongs to the international or t
 
 | Site | LLM / Reasoning / Vision | Embedding | Rerank |
 | --- | --- | --- | --- |
-| International (`router.bumo.ai`) | Claude, GPT, Gemini | `text-embedding-3-small`, `text-embedding-3-large` | `mongodb/rerank-3` |
+| International (`router.bumo.ai`) | Claude, GPT, Gemini, Grok | `text-embedding-3-small`, `text-embedding-3-large` | `mongodb/rerank-3` |
 | China (`router.bumo.cc`) | DeepSeek, Kimi, Qwen, GLM, MiniMax, StepFun, MiMo, Hunyuan | `zhipu/embedding-3` | `zhipu/rerank` |
 
 The full, current list is at `https://router.bumo.ai/v1/models` and `https://router.bumo.cc/v1/models`. Keys and balances of the two sites are separate; picking a model from the other site gives a clear message telling you where to get a key.

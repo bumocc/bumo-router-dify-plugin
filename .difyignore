@@ -11,3 +11,7 @@ MARKETPLACE.md
 .difyignore
 .gitignore
 .env.example
+
+.git
+.git/
+.github/

@@ -73,6 +73,8 @@ def clean_cache():
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
     """默认拦下真实 HTTP，要返回数据的用例自己再打桩。异常可能被业务代码吞掉，所以结束时再查一遍。"""
+    from dify_plugin.interfaces.model.ai_model import AIModel
+
     hits = []
 
     def deny(url, *a, **k):
@@ -81,6 +83,8 @@ def no_network(monkeypatch):
 
     monkeypatch.setattr(rc.requests, "get", deny)
     monkeypatch.setattr(rc.requests, "post", deny)
+    # 干净环境无 tiktoken 缓存时 _get_num_tokens_by_gpt2 会联网拉 vocab.bpe，单测里固定离线估算
+    monkeypatch.setattr(AIModel, "_get_num_tokens_by_gpt2", staticmethod(lambda text: max(1, len(text) // 4)))
     yield
     assert not hits, f"单测发出了真实请求：{hits}"
 
@@ -298,8 +302,10 @@ def test_owner_normalized_for_params_and_schema():
     ("gpt-5.3-codex", "OpenAI", "GPT-5.3 Codex"),
     ("claude-opus-5-5", "Anthropic", "Claude Opus 5.5"),
     ("claude-fable-5", "Anthropic", "Claude Fable 5"),
+    ("gemini-helium", "Google", "Gemini Helium"),
     ("gemini-4-neon", "Google", "Gemini 4 Neon"),
     ("gemini-3.1-pro-preview", "Google", "Gemini 3.1 Pro Preview"),
+    ("grok-4.7", "xAI", "Grok 4.7"),
     ("kimi/kimi-k3", "Moonshot", "kimi/kimi-k3"),
     # 非 gpt- 前缀的 OpenAI 模型保持 id，不拼成「GPT-o3」
     ("o3-mini", "OpenAI", "o3-mini"),
@@ -426,8 +432,10 @@ def test_stream_output_is_concatenated(monkeypatch):
     import dify_plugin.interfaces.model.openai_compatible.llm as oai
     monkeypatch.setattr(oai.requests, "post", post)
 
-    result = llm._invoke(
-        "deepseek/deepseek-flash", {"api_key": "sk-cn"}, [UserPromptMessage(content="hi")], {}, stream=True
+    result = list(
+        llm._invoke(
+            "deepseek/deepseek-flash", {"api_key": "sk-cn"}, [UserPromptMessage(content="hi")], {}, stream=True
+        )
     )
     text = "".join(c.delta.message.content or "" for c in result)
     assert text == "Hello world"
@@ -435,6 +443,52 @@ def test_stream_output_is_concatenated(monkeypatch):
     assert sent["headers"]["X-Title"] == "Dify"
     assert sent["headers"]["Authorization"] == "Bearer sk-cn"
     assert sent["body"]["model"] == "deepseek/deepseek-flash" and sent["body"]["stream"] is True
+
+
+def test_stream_usage_and_error_fallback(monkeypatch):
+    """流式末包返回真实 usage（token 用量），以及 401/404 上游错误码映射。"""
+    llm = make_llm()
+    catalog = {"deepseek/deepseek-flash": {"site": "cn", "owned_by": "DeepSeek"}}
+    import models.llm.llm as llm_mod
+    import dify_plugin.interfaces.model.openai_compatible.llm as oai
+
+    monkeypatch.setattr(rc, "load_catalog", lambda: catalog)
+    monkeypatch.setattr(llm_mod, "load_catalog", lambda: catalog)
+    rc._site_cache[rc._key_hash("sk-cn")] = CN
+
+    usage_event = {
+        "id": "1",
+        "object": "chat.completion.chunk",
+        "model": "deepseek/deepseek-flash",
+        "choices": [],
+        "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18},
+    }
+    monkeypatch.setattr(
+        oai.requests,
+        "post",
+        lambda *a, **k: FakeResp(200, lines=sse(chunk("ok", "stop"), usage_event)),
+    )
+    chunks = list(
+        llm._invoke("deepseek/deepseek-flash", {"api_key": "sk-cn"}, [UserPromptMessage(content="hi")], {}, stream=True)
+    )
+    usages = [c.delta.usage for c in chunks if c.delta.usage is not None]
+    assert usages and usages[-1].prompt_tokens == 11 and usages[-1].completion_tokens == 7 and usages[-1].total_tokens == 18
+
+    monkeypatch.setattr(
+        oai.requests,
+        "post",
+        lambda *a, **k: FakeResp(404, {"error": {"message": "No provider for model deepseek/deepseek-flash"}}),
+    )
+    with pytest.raises(InvokeBadRequestError, match="当前站点不提供或已下线"):
+        llm._invoke("deepseek/deepseek-flash", {"api_key": "sk-cn"}, [UserPromptMessage(content="hi")], {}, stream=False)
+
+    monkeypatch.setattr(
+        oai.requests,
+        "post",
+        lambda *a, **k: FakeResp(401, {"error": {"message": "Unauthorized"}}),
+    )
+    with pytest.raises(InvokeBadRequestError, match="API Key 无效"):
+        llm._invoke("deepseek/deepseek-flash", {"api_key": "sk-cn"}, [UserPromptMessage(content="hi")], {}, stream=False)
 
 
 def test_unsupported_params_dropped_at_invoke(monkeypatch):

@@ -53,7 +53,7 @@ exec uv "$@"
 ## 打包
 
 ```bash
-python scripts/sync_models.py --check && dify plugin package . -o bumo_router-0.1.0.difypkg
+python scripts/sync_models.py --check && dify plugin package . -o bumo_router-0.1.1.difypkg
 ```
 
 `dify` CLI 从 https://github.com/langgenius/dify-plugin-daemon/releases 下载。发新版先改 `manifest.yaml` 的 `version` 和 `meta.version`。

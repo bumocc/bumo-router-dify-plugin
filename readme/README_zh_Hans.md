@@ -15,7 +15,7 @@
 | 站点 | 对话 / 推理 / 视觉（LLM） | 向量（Embedding） | 重排（Rerank） |
 | --- | --- | --- | --- |
 | 国内站 `router.bumo.cc` | DeepSeek、Kimi、通义千问、GLM、MiniMax、阶跃星辰、小米 MiMo、腾讯混元 | `zhipu/embedding-3` | `zhipu/rerank` |
-| 国际站 `router.bumo.ai` | Claude、GPT、Gemini | `text-embedding-3-small`、`text-embedding-3-large` | `mongodb/rerank-3` |
+| 国际站 `router.bumo.ai` | Claude、GPT、Gemini、Grok | `text-embedding-3-small`、`text-embedding-3-large` | `mongodb/rerank-3` |
 
 实时清单见 `https://router.bumo.cc/v1/models` 和 `https://router.bumo.ai/v1/models`。两个站点的 Key 和余额互不通用；选了另一个站点的模型，会提示你去哪个站点创建 Key。
 

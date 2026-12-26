@@ -60,6 +60,8 @@ def display_label(model_id: str, owner: str) -> str:
         return " ".join([*(p.capitalize() for p in parts if not p.isdigit()), nums]).strip()
     if owner == "Google":
         return " ".join(p.capitalize() for p in parts)
+    if (owner.lower() == "xai" or model_id.startswith("grok-")) and model_id.startswith("grok-"):
+        return " ".join(p.capitalize() for p in parts)
     return model_id
 
 

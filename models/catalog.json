@@ -145,6 +145,19 @@
         "claude-code"
       ]
     },
+    "kimi/kimi-k3.2-flash": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "Moonshot",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
     "deepseek/deepseek-flash": {
       "site": "cn",
       "category": "chat",
@@ -375,15 +388,41 @@
         "long-context"
       ]
     },
-    "tencent/hy4-preview": {
+    "tencent/hy4-1-flash": {
       "site": "cn",
       "category": "chat",
       "owned_by": "Tencent",
       "context_length": 1024000,
       "capabilities": [
         "tools",
+        "vision",
         "reasoning",
         "long-context"
+      ]
+    },
+    "tencent/hy4-flash": {
+      "site": "cn",
+      "category": "chat",
+      "owned_by": "Tencent",
+      "context_length": 1024000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "claude-fable-5-2": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Anthropic",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
       ]
     },
     "claude-fable-5-1": {
@@ -399,7 +438,33 @@
         "claude-code"
       ]
     },
+    "claude-opus-5-6": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Anthropic",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
     "claude-opus-5-5": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Anthropic",
+      "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context",
+        "claude-code"
+      ]
+    },
+    "claude-sonnet-5-6": {
       "site": "intl",
       "category": "chat",
       "owned_by": "Anthropic",
@@ -705,6 +770,18 @@
         "reasoning"
       ]
     },
+    "gemini-helium": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "Google",
+      "context_length": 1048576,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
     "gemini-3.8-flash": {
       "site": "intl",
       "category": "chat",
@@ -770,6 +847,18 @@
       "category": "chat",
       "owned_by": "Google",
       "context_length": 1000000,
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning",
+        "long-context"
+      ]
+    },
+    "grok-4.7": {
+      "site": "intl",
+      "category": "chat",
+      "owned_by": "xAI",
+      "context_length": 500000,
       "capabilities": [
         "tools",
         "vision",

@@ -1,12 +1,13 @@
-model: tencent/hy4-preview
+model: tencent/hy4-1-flash
 label:
-  en_US: tencent/hy4-preview
+  en_US: tencent/hy4-1-flash
 model_type: llm
 features:
 - agent-thought
 - tool-call
 - multi-tool-call
 - stream-tool-call
+- vision
 model_properties:
   mode: chat
   context_size: 1024000
@@ -25,7 +26,7 @@ parameter_rules:
 - name: frequency_penalty
   use_template: frequency_penalty
 pricing:
-  input: '6'
-  output: '18'
+  input: '0.5'
+  output: '2'
   unit: '0.000001'
   currency: RMB

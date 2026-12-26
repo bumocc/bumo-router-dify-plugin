@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.1.1
 type: plugin
 author: bumo
 name: bumo_router
@@ -23,7 +23,7 @@ plugins:
   models:
     - provider/bumo_router.yaml
 meta:
-  version: 0.1.0
+  version: 0.1.1
   minimum_dify_version: 1.0.0
   arch:
     - amd64
