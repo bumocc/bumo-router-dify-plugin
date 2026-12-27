@@ -151,6 +151,37 @@ def test_key_limit_at_invoke_keeps_router_message():
     assert "余额不足" in rc.explain_http_error(402, '{"error": {"message": "Insufficient balance"}}')
 
 
+def test_key_model_allowlist_passes_check_key(monkeypatch):
+    # 配置了模型白名单的 Key 探测占位模型时 Router 返回 403 + model_not_allowed，属于有效 Key，应照常通过
+    calls = fake_probe(
+        monkeypatch,
+        {CN: 403},
+        {"error": {"message": "此 API Key 无权调用模型 '__bumo_dify_key_probe__'", "code": "model_not_allowed"}},
+    )
+    assert rc.check_key("sk-allowlist") == CN
+    assert len(calls) == 1
+
+
+def test_expired_key_reports_expired_immediately(monkeypatch):
+    # 已过期的 Key 返回 401 + api_key_expired：站点已确认，不再探国际站，明确提示续期/换 Key
+    calls = fake_probe(
+        monkeypatch,
+        {CN: 401, INTL: 401},
+        {"error": {"message": "此 API Key 已过期", "code": "api_key_expired"}},
+    )
+    with pytest.raises(rc.RouterKeyError, match="已过期.*router.bumo.cc/user/api-keys.*expired"):
+        rc.check_key("sk-expired")
+    assert len(calls) == 1
+
+
+def test_expired_key_and_allowlist_at_invoke_keep_router_message():
+    expired_body = json.dumps({"error": {"message": "此 API Key 已过期", "code": "api_key_expired"}}, ensure_ascii=False)
+    allowlist_body = json.dumps({"error": {"message": "此 API Key 无权调用模型", "code": "model_not_allowed"}}, ensure_ascii=False)
+    assert rc.explain_http_error(401, expired_body) is None
+    assert rc.explain_http_error(403, allowlist_body) is None
+    assert "无效或已删除" in rc.explain_http_error(401, '{"error": {"message": "Invalid or missing API key"}}')
+
+
 def test_cn_down_still_detects_intl_key(monkeypatch):
     # 国内站 5xx / 连不上时不能挡住有效的国际站 Key
     calls = fake_probe(monkeypatch, {CN: 503, INTL: 404})

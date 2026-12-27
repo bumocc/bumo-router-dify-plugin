@@ -6,9 +6,14 @@ Router 有两个站点，Key 和模型都不互通：
   - 国际站 router.bumo.ai：Claude / GPT / Gemini ...
 用户在 Dify 里只填一个 Key，插件自己探测 Key 属于哪个站（不让用户选站点）。
 
-探测不花钱：Router 先验 Key、再查余额、最后才解析模型（lib/v1/proxy/index.ts），
-拿一个不存在的模型名发请求，401 = 不是这个站的 Key，402 = Key 对但没余额（或 Key 达到额度上限，
-error.code = key_limit_exceeded），404 = Key 对且有余额。
+探测不花钱：Router 先验 Key、再查 Key 有效期/额度、再查余额、再查模型白名单、最后才解析模型
+（lib/v1/proxy/index.ts），拿一个不存在的模型名发请求：
+  - 401 + api_key_expired = Key 已过期（明确提示续期/换 Key）
+  - 401（其他）= 不是这个站的 Key
+  - 402 + key_limit_exceeded = Key 有效但达到额度上限（照常保存）
+  - 402（其他）= Key 对但没余额
+  - 403 + model_not_allowed = Key 有效且有余额，仅探测模型不在该 Key 白名单内（照常保存）
+  - 400 / 404 = Key 对且有余额
 """
 
 from __future__ import annotations
@@ -39,8 +44,10 @@ CLIENT_HEADERS = {
     "User-Agent": f"bumo-router-dify-plugin/{PLUGIN_VERSION}",
 }
 PROBE_MODEL = "__bumo_dify_key_probe__"
-# Key 达到额度上限时的错误码（Router lib/services/key-limit.ts），服务端报错已写明哪个上限、何时恢复
+# Key 额度上限（402）/ 过期（401）/ 模型白名单拦截（403）错误码（Router lib/services/key-limit.ts）
 KEY_LIMIT_CODE = "key_limit_exceeded"
+KEY_EXPIRED_CODE = "api_key_expired"
+MODEL_NOT_ALLOWED_CODE = "model_not_allowed"
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
 LIVE_TTL = 600
 
@@ -106,6 +113,15 @@ def check_key(api_key: str, endpoint: Optional[str] = None) -> str:
                 raise
             unreachable.append(f"{url}（{type(e).__name__}）")
             continue
+        # 已过期的 Key 同样回 401，但站点已确认，直接明确提示续期或新建 Key，不继续探另一站
+        if status == 401 and KEY_EXPIRED_CODE in body:
+            site = _site_of(url)
+            console = SITE_CONSOLE.get(site, url)
+            manage = f"{console}/user/api-keys" if site in SITE_CONSOLE else console
+            raise RouterKeyError(
+                f"API Key 已过期，请到 {manage} 延长有效期或创建新 Key。"
+                f" / This API key has expired. Extend its expiration or create a new key at {manage}."
+            )
         if status == 401:
             continue
         # Key 额度上限也回 402：Key 本身有效、站点已认出，照常保存，调高上限后即可用
@@ -118,6 +134,9 @@ def check_key(api_key: str, endpoint: Optional[str] = None) -> str:
                 f"Key 有效，但账户余额为 0，请到 {console} 充值后再保存。"
                 f" / The key is valid but the balance is 0. Top up at {console} and save again."
             )
+        # 配置了模型白名单的 Key 探测占位模型会回 403 + model_not_allowed：Key 有效且有余额，照常保存
+        if status == 403 and MODEL_NOT_ALLOWED_CODE in body:
+            return url
         if status in (400, 404):
             return url
         if endpoint:
@@ -184,8 +203,8 @@ def site_mismatch_message(model: str, model_site: str, key_site: str) -> str:
 
 
 def explain_http_error(status: int, body: str) -> Optional[str]:
-    """把 Router 的常见错误翻成用户能照做的话；认不出返回 None，保留原始报错。"""
-    if status == 401:
+    """把 Router 的常见错误翻成用户能照做的话；认不出（或服务端已给双语明细，如限额/过期/白名单）返回 None，保留原始报错。"""
+    if status == 401 and KEY_EXPIRED_CODE not in body:
         return "API Key 无效或已删除，请到 Router 控制台重新复制 / Invalid or deleted API key"
     if status == 402 and KEY_LIMIT_CODE not in body:
         return "账户余额不足，请到 Router 控制台充值 / Insufficient balance, please top up in the Router console"
