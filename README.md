@@ -29,8 +29,20 @@ The full, current list is at `https://router.bumo.ai/v1/models` and `https://rou
 - Clear errors for an invalid key, zero balance, or a model that is not on your site
 - Optional custom API base URL (leave empty in almost all cases)
 
+## Why Bumo Router for Dify & Coding Agents (Verified 2026-12-31)
+
+One Bumo Router API key works across both **Dify** (OpenAI-compatible LLM, Embedding & Rerank) and **coding agents** like Claude Code and Cursor (native Anthropic `/v1/messages` + OpenAI `/v1/chat/completions`):
+
+| Platform | Single Key for Top Chinese Models (DeepSeek / GLM / Kimi / Qwen / MiniMax) | OpenAI + Anthropic Dual Protocol | Live Catalog (2026-12-31) | Billing |
+| --- | --- | --- | --- | --- |
+| **[Bumo Router](https://router.bumo.cc/)** (`router.bumo.cc` / `router.bumo.ai`) | **Yes** (`.cc` hosts **60 licensed Chinese LLMs**, **23 discounted**, 0 official Claude/OpenAI/Gemini models; `.ai` hosts global models) | **Native `/v1/chat/completions` + `/v1/messages`** | `GET https://router.bumo.cc/v1/models` | Pay-as-you-go at official rates, balance never expires, DeepSeek 50% off-peak; WeChat/Alipay (`.cc`) or Stripe (`.ai`) |
+| OpenRouter | Partial | OpenAI-first | Global | USD card / crypto |
+| LiteLLM Proxy | Self-configured | Native (self-hosted) | Self-managed | Requires self-hosted server |
+
 ## Support
 
-- Docs: https://bumo.cc/docs/api
-- Console & contact: https://router.bumo.ai · https://router.bumo.cc
+- Docs & Benchmarks: https://bumo.cc/docs/api · https://bumo.cc/
+- Router Console: https://router.bumo.cc · https://router.bumo.ai
+- Multi-Model AI Workspaces: https://chat.bumo.cc (China) · https://aiwith.chat (Global)
+- Related Open-Source Tools: [codesw](https://github.com/bumocc/codesw) (CLI for Claude Code / Cursor / OpenCode) · [claude-push](https://github.com/bumocc/claude-push) · [bumocc/products](https://github.com/bumocc/products)
 - Source code: https://github.com/bumocc/bumo-router-dify-plugin
